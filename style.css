@@ -1,0 +1,106 @@
+:root {
+    --primary-pink: #ffb7b2;
+    --accent-rose: #ff8b94;
+    --bg-cream: #fff5f5;
+    --soft-purple: #e8dbfc;
+    --text-color: #5d4a4a;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    display: flex;
+    background-color: var(--bg-cream);
+    color: var(--text-color);
+}
+
+.sidebar {
+    width: 250px;
+    background: white;
+    height: 100vh;
+    box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-right: 3px dashed var(--primary-pink);
+}
+
+.sidebar h2 { color: var(--accent-rose); text-align: center; }
+
+.sidebar button {
+    background: var(--bg-cream);
+    border: 2px solid var(--primary-pink);
+    border-radius: 15px;
+    padding: 12px;
+    margin: 10px 0;
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--text-color);
+    transition: 0.3s;
+}
+
+.sidebar button:hover {
+    background: var(--primary-pink);
+    color: white;
+    transform: scale(1.03);
+}
+
+.main-content { flex: 1; padding: 40px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Kawaii Diary Page styling */
+.diary-page {
+    background: white;
+    min-height: 400px;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+    border: 1px solid #ffe3e3;
+    outline: none;
+    font-size: 16px;
+    line-height: 1.6;
+    position: relative;
+}
+
+.toolbar {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 10px;
+    background: white;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.toolbar button {
+    background: var(--soft-purple);
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.sticker-popup {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--primary-pink);
+    display: inline-block;
+    position: absolute;
+    z-index: 10;
+}
+
+.hidden { display: none; }
+.sticker-popup span { font-size: 24px; cursor: pointer; margin: 5px; }
+
+/* Tasks list custom design */
+#taskList li {
+    background: white;
+    padding: 12px;
+    margin: 8px 0;
+    border-left: 5px solid var(--accent-rose);
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+}

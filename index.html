@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Life Planner ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-pink: #ffb7b2;
+            --accent-rose: #ff8b94;
+            --bg-cream: #fff5f5;
+            --soft-purple: #e8dbfc;
+            --soft-blue: #cce2cb;
+            --text-color: #5d4a4a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            background-color: var(--bg-cream);
+            color: var(--text-color);
+        }
+
+        /* Sidebar Design */
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            box-shadow: 4px 0 15px rgba(255, 183, 178, 0.2);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border-right: 3px dashed var(--primary-pink);
+            position: fixed;
+        }
+
+        .sidebar h2 { color: var(--accent-rose); text-align: center; font-size: 24px; letter-spacing: 1px; }
+
+        .sidebar button {
+            background: var(--bg-cream);
+            border: 2px solid var(--primary-pink);
+            border-radius: 15px;
+            padding: 14px;
+            margin: 8px 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+        }
+
+        .sidebar button:hover {
+            background: var(--primary-pink);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 139, 148, 0.3);
+        }
+
+        /* Content Area Layout */
+        .main-content { 
+            margin-left: 290px; 
+            padding: 40px; 
+            flex: 1;
+            width: calc(100% - 340px);
+        }
+
+        /* TAB SHOW/HIDE LOGIC */
+        .tab-content { 
+            display: none !important; 
+        }
+        .tab-content.active { 
+            display: block !important; 
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Aesthetic Cards & Row/Column Layouts */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(93, 74, 74, 0.05);
+            border: 2px solid #ffe3e3;
+            margin-top: 15px;
+        }
+
+        h2 {
+            font-size: 26px;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Toolbars & Controls */
+        .toolbar {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 12px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #ffe3e3;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button, .toolbar select {
+            background: var(--soft-purple);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.2s;
+        }
+
+        .toolbar button:hover, .toolbar select:hover {
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            background: var(--bg-cream);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* DYNAMIC DIARY PAGE PAPERS */
+        .diary-page {
+            min-height: 450px;
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 12px 28px rgba(93, 74, 74, 0.06);
+            outline: none;
+            font-size: 17px;
+            line-height: 2;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        /* 1. Line Page Design */
+        .diary-page.ruled-lines {
+            background-image: linear-gradient(#e8dbfc 1px, transparent 1px);
+            background-size: 100% 2em;
+        }
+
+        /* 2. Grid Box Type Page Design */
+        .diary-page.grid-boxes {
+            background-image: linear-gradient(rgba(255,183,172,0.3) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,183,172,0.3) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        /* Sticker Popup Box */
+        .sticker-popup {
+            background: white;
+            padding: 15px;
+            border-radius: 18px;
+            border: 2px solid var(--primary-pink);
+            position: absolute;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .hidden { display: none !important; }
+        .sticker-popup span { font-size: 32px; cursor: pointer; text-align: center; transition: transform 0.2s; }
+        .sticker-popup span:hover { transform: scale(1.25) rotate(5deg); }
+
+        /* Tasks Layout rows */
+        .task-input-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .task-input-box input, .task-input-box select, .task-input-box button {
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid var(--primary-pink);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .task-input-box button {
+            background: var(--accent-rose);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .task-input-box button:hover { background: #ff7680; }
+
+        #taskList { padding: 0; margin: 0; }
+        #taskList li {
+            background: var(--bg-cream);
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-left: 6px solid var(--accent-rose);
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.01);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>🌸 SparklePlan</h2>
+        <button onclick="showTab('diary')">📋 My Diary</button>
+        <button onclick="showTab('tasks')">✅ Task Menu</button>
+        <button onclick="showTab('dashboard')">📊 Monthly Insights</button>
+        <button onclick="showTab('calendar')">📅 Year Calendar</button>
+    </div>
+
+    <div class="main-content">
+        
+        <section id="diary" class="tab-content active">
+            <h2>✍️ My Personal Diary</h2>
+            <div class="toolbar">
+                <button type="button" onclick="formatText('bold')"><b>B</b></button>
+                <button type="button" onclick="formatText('italic')"><i>I</i></button>
+                <button type="button" onclick="formatText('insertUnorderedList')">• Bullet</button>
+                
+                <div class="tool-group">
+                    🖌️ Highlight:
+                    <input type="color" id="highlightColor" value="#ffffcc" style="border:none; cursor:pointer; width:25px; height:25px; padding:0;">
+                    <button type="button" onclick="applyHighlight()" style="padding:4px 8px; font-size:11px;">Apply</button>
+                </div>
+
+                <div class="tool-group">
+                    📄 Page Style:
+                    <select id="paperStyle" onchange="changePaperStyle(this.value)" style="padding:2px; font-size:12px;">
+                        <option value="plain">Plain Blank</option>
+                        <option value="ruled">One Line Ruled</option>
+                        <option value="grid">Grid Box Pattern</option>
+                    </select>
+                </div>
+
+                <div class="tool-group">
+                    🎨 Background:
+                    <input type="color" id="pageColor" onchange="changePageColor(this.value)" value="#ffffff" style="border:none; cursor:pointer; width:25px; height:25px; padding:0;">
+                </div>
+
+                <button type="button" onclick="showStickerMenu()">✨ Add Sticker</button>
+                <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
+            </div>
+            
+            <div id="stickerMenu" class="sticker-popup hidden">
+                <span onclick="addSticker('🌸')">🌸</span>
+                <span onclick="addSticker('💖')">💖</span>
+                <span onclick="addSticker('🐱')">🐱</span>
+                <span onclick="addSticker('🎀')">🎀</span>
+                <span onclick="addSticker('🧸')">🧸</span>
+                <span onclick="addSticker('✨')">✨</span>
+                <span onclick="addSticker('☁️')">☁️</span>
+                <span onclick="addSticker('🥑')">🥑</span>
+                <span onclick="addSticker('🧋')">🧋</span>
+                <span onclick="addSticker('🧁')">🧁</span>
+            </div>
+
+            <div id="diaryPage" contenteditable="true" class="diary-page">
+                Write your journal entry or plan your day here...
+            </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 15px;">
+                <button onclick="saveCurrentPage()" style="padding: 12px 24px; background: #cce2cb; border: 2px solid #b5ebd2; border-radius: 12px; font-weight: bold; color: #2b513f; cursor: pointer; transition: 0.2s;">💾 Save This Page</button>
+                <button onclick="clearForNewPage()" style="padding: 12px 24px; background: var(--soft-purple); border: 2px solid #ffe3e3; border-radius: 12px; font-weight: bold; color: var(--text-color); cursor: pointer; transition: 0.2s;">📄 New Blank Page</button>
+            </div>
+
+            <div id="savedJournalsSection" style="margin-top: 35px; border-top: 2px dashed var(--primary-pink); padding-top: 20px;">
+                <h3 style="color: var(--text-color); font-size: 20px;">📚 My Saved Pages Archive</h3>
+                <div id="savedLogsList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                    <p id="noLogsText" style="font-style: italic; color: #8a7373;">No pages saved yet. Click "Save This Page" to archive your work!</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tasks" class="tab-content">
+            <h2>📝 My Tasks & Active Alerts</h2>
+            <div class="card">
+                <div class="task-input-box">
+                    <input type="text" id="taskText" placeholder="What is your next goal?" style="flex:1;">
+                    <select id="reminderTime">
+                        <option value="none">No Reminder</option>
+                        <option value="0.001">5 Seconds (Quick Test)</option>
+                        <option value="1">1 Hour</option>
+                        <option value="2">2 Hours</option>
+                    </select>
+                    <button onclick="addTask()">Add Task Item</button>
+                </div>
+                <ul id="taskList"></ul>
+            </div>
+        </section>
+
+        <section id="dashboard" class="tab-content">
+            <h2>📊 Monthly Analytical Insights</h2>
+            <div class="card">
+                <p style="margin-bottom: 25px; font-weight: 500;">Track your everyday consistency trends here:</p>
+                <div style="width:100%; max-width:720px; margin:0 auto;">
+                    <canvas id="consistencyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="calendar" class="tab-content">
+            <h2>📅 2026 Academic Calendar Markups</h2>
+            <div class="card">
+                <label style="font-weight: 600; display:block; margin-bottom:8px;">Choose Upcoming Exam/Event Date:</label>
+                <input type="date" id="examDate" style="padding:12px; border-radius:10px; border:2px solid var(--primary-pink); margin-bottom:15px; width:200px;"><br>
+                
+                <label style="font-weight: 600; display:block; margin-bottom:8px;">Event Notes:</label>
+                <input type="text" id="examNote" placeholder="e.g., Physics Midterm Exam" style="padding:12px; width:320px; border-radius:10px; border:2px solid var(--primary-pink); margin-bottom:20px;"><br>
+                
+                <button onclick="saveExam()" style="padding:12px 24px; background:var(--accent-rose); border:none; color:white; font-weight:bold; border-radius:12px; cursor:pointer; box-shadow: 0 4px 10px rgba(255, 139, 148, 0.3);">Markup Target Date</button>
+                
+                <h3 style="margin-top:40px; color: var(--text-color); border-bottom: 2px dashed var(--primary-pink); padding-bottom: 10px;">📌 Your Saved Academic Deadlines</h3>
+                <div id="calendarDisplay" style="margin-top: 15px;"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-500.wav" preload="auto"></audio>
+
+    <script>
+        // Tab Switcher Logic
+        function showTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const targetTab = document.getElementById(tabId);
+            if(targetTab) targetTab.classList.add('active');
+
+            if(tabId === 'dashboard') {
+                setTimeout(initializeChart, 100);
+            }
+        }
+
+        // Text Formatting Commands (Bold, Italic, Bullets)
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('diaryPage').focus();
+        }
+
+        // Highlighter Implementation
+        function applyHighlight() {
+            const color = document.getElementById('highlightColor').value;
+            document.execCommand('hiliteColor', false, color);
+            document.getElementById('diaryPage').focus();
+        }
+
+        // Paper Texture Styles (Plain, Ruled Lines, Grid Boxes)
+        function changePaperStyle(style) {
+            const page = document.getElementById('diaryPage');
+            page.classList.remove('ruled-lines', 'grid-boxes');
+            
+            if(style === 'ruled') {
+                page.classList.add('ruled-lines');
+            } else if(style === 'grid') {
+                page.classList.add('grid-boxes');
+            }
+        }
+
+        // Change Diary Background Color Safely
+        function changePageColor(colorValue) {
+            document.getElementById('diaryPage').style.backgroundColor = colorValue;
+        }
+
+        // Sticker Popup Display Control Menu
+        function showStickerMenu() {
+            const menu = document.getElementById('stickerMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function addSticker(emoji) {
+            const diary = document.getElementById('diaryPage');
+            diary.focus();
+            
+            const stickerHTML = `<span style="font-size:36px; display:inline-block; padding:5px; user-select:none; cursor:grab;" contenteditable="false">${emoji}</span>&nbsp;`;
+            document.execCommand('insertHTML', false, stickerHTML);
+            
+            document.getElementById('stickerMenu').classList.add('hidden');
+        }
+
+        // Image Local Upload Handling
+        function uploadImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgHTML = `<br><img src="${e.target.result}" style="max-width:100%; width:350px; border-radius:18px; margin:15px 0; display:block; box-shadow:0 6px 15px rgba(0,0,0,0.08);" contenteditable="false"><br>`;
+                    document.getElementById('diaryPage').focus();
+                    document.execCommand('insertHTML', false, imgHTML);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // NEW JAVASCRIPT LOGIC FOR SAVING PAGES AND RESETTING BLANK PAGE
+        let savedPagesCount = 0;
+        function saveCurrentPage() {
+            const diaryContent = document.getElementById('diaryPage').innerHTML.trim();
+            if(!diaryContent || diaryContent === "Write your journal entry or plan your day here...") {
+                alert("Empty page ko save nahi kiya ja sakta! Kuch pyaara sa likhiye pehle ✨");
+                return;
+            }
+
+            savedPagesCount++;
+            const noLogsText = document.getElementById('noLogsText');
+            if(noLogsText) noLogsText.remove();
+
+            const timeStamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const dateStamp = new Date().toLocaleDateString();
+
+            const listArea = document.getElementById('savedLogsList');
+            const logCard = document.createElement('div');
+            logCard.style.cssText = "background: white; padding: 18px; border-radius: 16px; border: 2px solid #ffe3e3; box-shadow: 0 4px 10px rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 8px;";
+            
+            logCard.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #ffb7b2; padding-bottom: 6px;">
+                    <span style="font-weight: bold; color: var(--accent-rose);">📖 Saved Page #${savedPagesCount}</span>
+                    <span style="font-size: 12px; color: #8a7373;">🕒 ${dateStamp} at ${timeStamp}</span>
+                </div>
+                <div style="font-size: 15px; color: var(--text-color); max-height: 100px; overflow-y: auto; padding-top: 4px; line-height: 1.6;">
+                    ${diaryContent}
+                </div>
+            `;
+            listArea.prepend(logCard);
+            alert("Page successfully archived in your list below! 📝✨");
+        }
+
+        function clearForNewPage() {
+            const confirmClear = confirm("Kya aap naya page lena chahte hain? (Naya page lene se pehle purana kaam upar diye button se Save zaroor kar lein!) 🌸");
+            if(confirmClear) {
+                document.getElementById('diaryPage').innerHTML = "Write your journal entry or plan your day here...";
+                document.getElementById('diaryPage').focus();
+            }
+        }
+
+        // To-Do Items & Automated Background Alarm Reminders
+        let completedTaskData = [4, 8, 12, 6, 5, 9, 11]; 
+
+        function addTask() {
+            const text = document.getElementById('taskText').value.trim();
+            const reminderVal = document.getElementById('reminderTime').value;
+            if(!text) { alert("Please enter a valid task name first! ✨"); return; }
+
+            const list = document.getElementById('taskList');
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="task-title" style="font-size: 16px; font-weight:500;">🌸 ${text}</span>
+                <button onclick="completeTask(this)" style="padding:8px 16px; background:#b5ebd2; border:none; border-radius:10px; cursor:pointer; font-weight:bold; color:#2b513f;">Done ✨</button>
+            `;
+            list.appendChild(li);
+
+            if(reminderVal !== "none") {
+                const timeInMs = parseFloat(reminderVal) * 3600000; 
+                
+                setTimeout(() => {
+                    const sound = document.getElementById('alarmSound');
+                    if(sound) { sound.play().catch(err => console.log("Sound waiting for trigger")); }
+                    alert(`⏰ SparklePlan Alert!\n\nTask Assigned: "${text}"\nAre you focused and working on this item right now? 💖`);
+                }, timeInMs);
+            }
+            document.getElementById('taskText').value = "";
+        }
+
+        function completeTask(buttonElement) {
+            const listItem = buttonElement.parentElement;
+            listItem.style.textDecoration = "line-through";
+            listItem.style.opacity = "0.5";
+            buttonElement.remove(); 
+            
+            completedTaskData[6] += 1;
+        }
+
+        // Data Insights Chart Configuration (Chart.js Builder)
+        let chartInstance = null;
+        function initializeChart() {
+            const canvasElement = document.getElementById('consistencyChart');
+            if(!canvasElement) return;
+            const ctx = canvasElement.getContext('2d');
+            
+            if(chartInstance) { chartInstance.destroy(); } 
+            
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Current Week'],
+                    datasets: [{
+                        label: 'Completed Goals 💖',
+                        data: completedTaskData,
+                        borderColor: '#ff8b94',
+                        backgroundColor: 'rgba(255, 139, 148, 0.15)',
+                        borderWidth: 4,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#ff8b94'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Year Calendar Event Deadlines Markup
+        function saveExam() {
+            const date = document.getElementById('examDate').value;
+            const note = document.getElementById('examNote').value.trim();
+            if(!date || !note) { alert("Please complete both the calendar fields! 📅"); return; }
+
+            const displayArea = document.getElementById('calendarDisplay');
+            displayArea.innerHTML += `
+                <div style="background:var(--bg-cream); padding:14px; border-radius:12px; margin:10px 0; border-left:5px solid var(--primary-pink); font-weight:500; box-shadow: 0 2px 5px rgba(0,0,0,0.02)">
+                    🎀 <b>${date}:</b> ${note}
+                </div>
+            `;
+            
+            const targetDateObj = new Date(date).toDateString();
+            const todayDateObj = new Date().toDateString();
+            if(targetDateObj === todayDateObj) {
+                alert(`🚨 Urgent Calendar Notice!\nToday is the day for: "${note}"! Check your schedule!`);
+            }
+            
+            document.getElementById('examDate').value = "";
+            document.getElementById('examNote').value = "";
+        }
+    </script>
+</body>
+</html>
